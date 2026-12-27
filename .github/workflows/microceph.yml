@@ -1,0 +1,16 @@
+name: Single-node MicroCeph integrity lab
+on:
+  push:
+    paths:
+      - 'scripts/microceph-lab.sh'
+      - '.github/workflows/microceph.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ceph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/microceph-lab.sh
