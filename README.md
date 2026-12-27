@@ -1,22 +1,21 @@
 # Distributed Storage Lab
 
-AI-assisted distributed storage investigations: illustrative replica/quorum models and read-only Ceph evidence tooling. The models are not Ceph emulators.
+AI-assisted storage availability, evidence collection and integrity experiments. Local models are explicitly distinct from real Ceph.
 
 ```sh
 python3 quorum.py 3 1 3 2
-python3 placement.py topology.json
+python3 replica_lab.py
 python3 -m unittest discover -v
 ```
 
-For placement.py, supply JSON with monitors (list), placement (mapping of group names to lists of nodes), failed (list), and min_size (integer). The results report replica thresholds, not actual Ceph I/O availability.
+The file-backed experiment writes three replicas, simulates fail-stop nodes, checks writes below the minimum threshold are blocked, detects stale data, and repairs from a known-good checksum. It models local files, not distributed consensus or crash-consistent multi-node transactions.
 
-## Existing disposable Ceph cluster
+## Real Ceph experiment
 
-```sh
-python3 ceph/collect.py --output baseline.json
-python3 ceph/compare.py baseline.json during.json after.json
-```
+The [MicroCeph CI workflow](https://github.com/Mohan-Koruprolu/distributed-storage-lab/actions/workflows/microceph.yml) provisions a disposable hosted runner with three loop-backed OSDs, tests object integrity around logical OSD removal and restoration, and reports time to clean placement. Check the actual run result before interpreting this as verified evidence. One machine with three OSDs is not a three-host cluster.
 
-Capture the other two files during and after an operator-controlled experiment. Compare health and placement-group information; equal health status does not prove data integrity. Review and redact cluster identifiers before sharing.
+For a separate authorized lab cluster, use the read-only `ceph/collect.py` and `ceph/compare.py` tools to capture health and placement-group observations; health alone does not prove object integrity. Review and redact any identifiers before publishing.
 
-[CI](https://github.com/Mohan-Koruprolu/distributed-storage-lab/actions) verifies models and mocked collector behavior. No live Ceph cluster, recovery measurements or data-integrity results have been verified.
+Setup reference: [Canonical MicroCeph single-node guide](https://canonical.com/ceph/docs/stable/snap/how-to/single-node/).
+
+[CI](https://github.com/Mohan-Koruprolu/distributed-storage-lab/actions) · [Experiment notes](docs/ceph-experiment.md)
